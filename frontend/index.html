@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>朝夕</title>
+    <link rel="icon" type="image/svg+xml" href="/static/assets/icon.svg" />
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app is-loading" data-theme="light">
+      <!-- 首次载入的启动画面 -->
+      <div id="splash" class="splash" role="status" aria-live="polite">
+        <div class="splash-mark" aria-hidden="true">
+          <svg viewBox="0 0 96 96" width="84" height="84">
+            <circle cx="48" cy="48" r="44" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".28"/>
+            <path d="M60 24a25 25 0 1 0 12 42A22 22 0 0 1 60 24Z" fill="currentColor"/>
+            <path d="M32 54c8-4 14-10 18-19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+            <circle cx="65" cy="30" r="2.4" fill="currentColor"/>
+            <circle cx="74" cy="42" r="1.6" fill="currentColor" opacity=".7"/>
+          </svg>
+        </div>
+        <div class="splash-name">朝夕</div>
+        <div class="splash-sub">把日子写成自己的书</div>
+        <div class="splash-loader" id="splashLoader"><span></span><span></span><span></span></div>
+        <div class="splash-error" id="splashError" hidden></div>
+      </div>
+
+      <!-- 顶栏：用户头像与名字 / 品牌与全局搜索 / 状态与桌面窗口按钮 -->
+      <header class="topbar" id="topbar" data-drag-ignore="search,button">
+        <button class="profile" id="profileBtn" type="button" title="打开设置" aria-label="打开设置面板">
+          <span class="profile-avatar" id="profileAvatar"></span>
+          <span class="profile-text">
+            <span class="profile-eyebrow">我的朝夕</span>
+            <span class="profile-name" id="profileName">小柚同学</span>
+          </span>
+          <span class="profile-gear" id="profileGear" aria-hidden="true"></span>
+        </button>
+        <div class="topbar-center">
+          <div class="topbar-brand" aria-label="朝夕">
+            <span class="brand-dot"></span>
+            <span class="brand-name">朝夕</span>
+            <span class="brand-tag">日历 · 日记 · 便签</span>
+          </div>
+          <form class="global-search" id="globalSearch" role="search" autocomplete="off" aria-label="搜索日记与日期">
+            <span class="gs-icon" data-icon="search" data-icon-size="17" aria-hidden="true"></span>
+            <input
+              id="globalSearchInput"
+              class="gs-input"
+              type="text"
+              maxlength="80"
+              spellcheck="false"
+              placeholder="搜索日记、日程或某个日子…"
+              aria-label="搜索关键词，找到对应的日期"
+              aria-controls="globalSearchPanel"
+              aria-expanded="false"
+            />
+            <button class="gs-clear" id="globalSearchClear" type="button" aria-label="清空搜索" title="清空" hidden></button>
+            <span class="gs-shortcut" id="globalSearchShortcut" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+            <div class="gs-panel" id="globalSearchPanel" hidden>
+              <div class="gs-summary" id="globalSearchSummary"></div>
+              <div class="gs-results" id="globalSearchResults" role="listbox" aria-label="搜索结果"></div>
+              <div class="gs-foot" id="globalSearchFoot"></div>
+            </div>
+          </form>
+        </div>
+        <div class="topbar-right">
+          <span class="local-pill" title="所有内容只保存在这台电脑上">
+            <span class="local-pulse"></span>
+            <span>仅存于本机</span>
+          </span>
+          <button class="icon-btn subtle" id="quickThemeBtn" type="button" title="切换白天 / 黑夜" aria-label="切换白天或黑夜模式"></button>
+          <div class="window-controls" id="windowControls" hidden aria-label="窗口控制">
+            <button class="win-btn" id="winMinBtn" type="button" title="最小化" aria-label="最小化窗口"><span data-icon="winMin" data-icon-size="16"></span></button>
+            <button class="win-btn" id="winMaxBtn" type="button" title="最大化" aria-label="最大化窗口"><span id="winMaxIcon" data-icon="winMax" data-icon-size="15"></span></button>
+            <button class="win-btn win-close" id="winCloseBtn" type="button" title="关闭到系统托盘" aria-label="关闭窗口"><span data-icon="winClose" data-icon-size="16"></span></button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 主体：左侧日历 + 日记，右侧便签 -->
+      <main class="workspace">
+        <section class="main-col" aria-label="日历与日记">
+          <section class="paper-card calendar-card" id="calendarCard" aria-label="日历">
+            <div class="cal-head">
+              <div class="cal-title-group">
+                <button class="btn text-btn today-btn" id="todayBtn" type="button">回到今天</button>
+                <div class="cal-nav" role="group" aria-label="切换日期">
+                  <button class="icon-btn subtle" id="prevBtn" type="button" aria-label="上一页"></button>
+                  <button class="icon-btn subtle" id="nextBtn" type="button" aria-label="下一页"></button>
+                </div>
+                <div class="cal-title-wrap">
+                  <h1 class="cal-title" id="calTitle">朝夕</h1>
+                  <span class="cal-subtitle" id="calSubtitle"></span>
+                </div>
+              </div>
+              <div class="cal-actions">
+                <div class="segmented" id="viewToggle" role="group" aria-label="日历视图">
+                  <button type="button" data-view="month">月视图</button>
+                  <button type="button" data-view="week">周视图</button>
+                  <span class="segmented-thumb" id="viewThumb"></span>
+                </div>
+                <button class="round-add" id="addEventBtn" type="button" title="创建日程" aria-label="创建日程"></button>
+                <div class="popover-anchor" id="calMenuAnchor">
+                  <button class="icon-btn kebab" id="calMenuBtn" type="button" title="更多日期工具" aria-label="更多日期工具" aria-haspopup="true" aria-expanded="false"></button>
+                  <div class="cal-popover" id="calMenuPopover" role="menu" hidden>
+                    <div class="popover-caret"></div>
+                    <button type="button" role="menuitem" data-tool="search">
+                      <span class="menu-icon" data-icon="search"></span>
+                      <span class="menu-copy"><b>搜索日期</b><small>按日期、节日或文字寻找</small></span>
+                    </button>
+                    <button type="button" role="menuitem" data-tool="jump">
+                      <span class="menu-icon" data-icon="jump"></span>
+                      <span class="menu-copy"><b>日期跳转</b><small>直接去往某一天</small></span>
+                    </button>
+                    <button type="button" role="menuitem" data-tool="calc">
+                      <span class="menu-icon" data-icon="calculator"></span>
+                      <span class="menu-copy"><b>日期推算</b><small>两天之间相隔多少天</small></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="cal-body" id="calBody" aria-live="polite"></div>
+          </section>
+
+          <section class="paper-card diary-card" id="diaryCard" aria-label="日记">
+            <div class="diary-frame" id="diaryFrame">
+              <div class="diary-top">
+                <div class="diary-heading">
+                  <span class="diary-date-chip" id="diaryDateChip">12月23日</span>
+                  <span class="diary-relative" id="diaryRelative"></span>
+                </div>
+                <div class="diary-top-right">
+                  <div class="diary-save-state" id="saveState" aria-live="polite"></div>
+                  <button class="edit-btn" id="editDiaryBtn" type="button"></button>
+                </div>
+              </div>
+              <div class="diary-toolbar">
+                <div class="diary-tools-left">
+                  <div class="weather-wrap">
+                    <button class="weather-btn" id="weatherBtn" type="button" aria-haspopup="listbox" aria-expanded="false" title="选择今天的天气"></button>
+                    <div class="weather-menu" id="weatherMenu" role="listbox" hidden></div>
+                  </div>
+                  <div class="mood-wrap" title="按住圆点左右拖动，记录此刻的心情">
+                    <span class="mood-label mood-left">难过</span>
+                    <div class="mood-bar" id="moodBar" role="slider" tabindex="0" aria-label="心情" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                      <span class="mood-ticks" aria-hidden="true"></span>
+                      <span class="mood-thumb" id="moodThumb"></span>
+                    </div>
+                    <span class="mood-label mood-right">开心</span>
+                    <span class="mood-caption" id="moodCaption">平静</span>
+                  </div>
+                </div>
+                <div class="diary-count" title="字数包含标点，不计空格与换行">
+                  <span class="last-edited" id="diaryLastEdited">尚未落笔</span>
+                  <span class="count-divider">|</span>
+                  <span id="diaryWordCount">0 字</span>
+                </div>
+              </div>
+
+              <div class="diary-body-wrap" id="diaryBodyWrap">
+                <div class="diary-body" id="diaryBody" aria-label="日记正文"></div>
+                <div class="diary-state" id="diaryState" hidden></div>
+                <div class="diary-placeholder" id="diaryPlaceholder" hidden></div>
+              </div>
+
+              <div class="diary-footer">
+                <div class="quote-area" id="quoteArea">
+                  <span class="quote-mark" aria-hidden="true">“</span>
+                  <span class="quote-text" id="quoteText"></span>
+                  <span class="quote-source" id="quoteSource"></span>
+                  <button class="quote-edit-btn" id="editQuoteBtn" type="button" title="题一句只属于这一天的话" aria-label="编辑今日句签"></button>
+                </div>
+                <div class="quote-editor" id="quoteEditor" hidden>
+                  <input id="quoteInput" type="text" maxlength="160" autocomplete="off" placeholder="写一句只属于这一天的话…" aria-label="自题句签" />
+                  <button class="mini-btn primary" id="quoteSaveBtn" type="button">保存</button>
+                  <button class="mini-btn" id="quoteCancelBtn" type="button">取消</button>
+                </div>
+                <div class="insert-tools" id="insertTools" hidden>
+                  <span class="insert-label">插入</span>
+                  <button class="tool-chip" type="button" data-insert="image"><span data-icon="image"></span>图片</button>
+                  <button class="tool-chip" type="button" data-insert="audio"><span data-icon="audio"></span>语音</button>
+                  <button class="tool-chip" type="button" data-insert="file"><span data-icon="file"></span>文件</button>
+                  <span class="drop-tip"><span data-icon="note"></span>把右侧便签拖进来</span>
+                </div>
+              </div>
+              <div class="diary-drop-hint" id="diaryDropHint" aria-hidden="true"><span data-icon="plus"></span> 松手，把这张便签收进今天的日记里</div>
+            </div>
+          </section>
+        </section>
+
+        <aside class="paper-card notes-panel" id="notesPanel" aria-label="便签与待办">
+          <div class="notes-head">
+            <div class="notes-date-block">
+              <span class="eyebrow">STICKY NOTES</span>
+              <h2 id="notesDateHeading">—</h2>
+              <div class="notes-subline">
+                <span class="live-clock" id="notesClock"></span>
+                <span class="notes-relative" id="notesRelative"></span>
+              </div>
+            </div>
+            <button class="round-add warm" id="addNoteBtn" type="button" title="新增便签" aria-label="新增便签"></button>
+          </div>
+          <div class="notes-tip"><span data-icon="grip"></span>拖动板块标题排序 · 把便签拖到另一个板块，或拖进日记</div>
+          <div class="notes-boards" id="notesBoards"></div>
+          <button class="add-section-btn" id="addSectionBtn" type="button" title="新建一个只属于你的便签板块" aria-label="新建自定义便签板块">
+            <span class="add-section-plus" data-icon="plus" data-icon-size="15" aria-hidden="true"></span>
+            <span>新建板块</span>
+            <small>给心事多留一个角落</small>
+          </button>
+        </aside>
+      </main>
+
+      <!-- 设置抽屉 -->
+      <div class="drawer-overlay" id="settingsOverlay" hidden>
+        <aside class="settings-drawer" id="settingsDrawer" role="dialog" aria-modal="true" aria-label="设置" tabindex="-1">
+          <div class="drawer-head">
+            <div>
+              <span class="eyebrow">PREFERENCES</span>
+              <h2>设置</h2>
+            </div>
+            <button class="icon-btn subtle" id="closeSettingsBtn" type="button" aria-label="关闭设置"></button>
+          </div>
+          <div class="drawer-scroll" id="drawerScroll">
+            <!-- 01 账号设置 -->
+            <section class="settings-section" id="settingsAccount">
+              <div class="section-heading"><span class="section-num">01</span><div><h3>账号设置</h3><p>这是只属于你的朝夕。</p></div></div>
+              <div class="account-card">
+                <div class="account-avatar-wrap">
+                  <div class="account-avatar" id="settingsAvatar"></div>
+                  <span class="account-badge">本机账号</span>
+                </div>
+                <div class="account-actions">
+                  <div class="account-name-row">
+                    <label class="field-label" for="usernameInput">用户名</label>
+                    <div class="inline-field">
+                      <input id="usernameInput" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="给自己起个名字" />
+                      <button class="mini-btn primary" id="saveNameBtn" type="button">保存</button>
+                    </div>
+                    <div class="field-hint"><span id="usernameHint">最多 20 个字符</span><span id="usernameCount">0 / 20</span></div>
+                  </div>
+                  <div class="avatar-buttons">
+                    <button class="mini-btn" id="uploadAvatarBtn" type="button"><span data-icon="upload"></span>更换头像</button>
+                    <button class="mini-btn quiet" id="resetAvatarBtn" type="button">恢复默认</button>
+                  </div>
+                </div>
+              </div>
+              <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" hidden />
+            </section>
+
+            <!-- 02 通用 -->
+            <section class="settings-section" id="settingsGeneral">
+              <div class="section-heading"><span class="section-num">02</span><div><h3>通用</h3><p>换一种光线，继续记录。</p></div></div>
+              <div class="field-label">外观设置</div>
+              <div class="theme-options" id="themeOptions">
+                <button class="theme-tile" type="button" data-theme-choice="light">
+                  <span class="theme-preview theme-preview-light" aria-hidden="true">
+                    <i class="tp-side"></i><i class="tp-card tp-a"></i><i class="tp-card tp-b"></i><i class="tp-line"></i><i class="tp-line short"></i>
+                  </span>
+                  <span class="theme-tile-label"><b>白色简洁</b><small>白天模式</small></span>
+                  <span class="theme-check" aria-hidden="true"></span>
+                </button>
+                <button class="theme-tile" type="button" data-theme-choice="dark">
+                  <span class="theme-preview theme-preview-dark" aria-hidden="true">
+                    <i class="tp-side"></i><i class="tp-card tp-a"></i><i class="tp-card tp-b"></i><i class="tp-line"></i><i class="tp-line short"></i>
+                    <i class="tp-star"></i>
+                  </span>
+                  <span class="theme-tile-label"><b>黑夜简洁</b><small>黑夜模式</small></span>
+                  <span class="theme-check" aria-hidden="true"></span>
+                </button>
+                <button class="theme-tile theme-tile-custom" type="button" data-theme-choice="custom" id="customBgTile">
+                  <span class="custom-plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+                  <span class="custom-bg-thumb" id="customBgThumb" hidden></span>
+                  <span class="theme-tile-label"><b id="customBgLabel">自定义背景</b><small id="customBgHint">点击大加号，放入你喜欢的风景</small></span>
+                  <span class="theme-check" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="custom-bg-actions" id="customBgActions" hidden>
+                <button class="mini-btn" id="changeBgBtn" type="button"><span data-icon="image"></span>更换背景图片</button>
+                <button class="mini-btn quiet" id="removeBgBtn" type="button">移除自定义背景</button>
+                <span class="field-hint" id="bgFileHint">支持 JPG / PNG / WebP / GIF / BMP，最大 15MB</span>
+              </div>
+              <input type="file" id="bgInput" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" hidden />
+
+              <div class="general-divider"></div>
+              <div class="general-block" id="exportBlock">
+                <div class="general-block-head">
+                  <div>
+                    <div class="field-label">导出日记</div>
+                    <p class="general-desc">挑选一段日子，把写下的每一页按日期从早到晚装订成册。留空日期表示不限。</p>
+                  </div>
+                  <span class="export-count-pill" id="exportCount">共 0 篇</span>
+                </div>
+                <div class="export-range" id="exportRange">
+                  <div class="export-range-fields">
+                    <label class="export-date-field" for="exportStartInput"><span>起始日期</span><input id="exportStartInput" type="date" aria-label="导出起始日期" /></label>
+                    <span class="export-range-sep" aria-hidden="true">至</span>
+                    <label class="export-date-field" for="exportEndInput"><span>结束日期</span><input id="exportEndInput" type="date" aria-label="导出结束日期" /></label>
+                  </div>
+                  <div class="export-range-meta">
+                    <div class="export-presets" id="exportPresets" role="group" aria-label="快捷日期范围">
+                      <button type="button" class="chip-btn" data-export-preset="all">全部</button>
+                      <button type="button" class="chip-btn" data-export-preset="month">本月</button>
+                      <button type="button" class="chip-btn" data-export-preset="year">今年</button>
+                      <button type="button" class="chip-btn" data-export-preset="clear">清空</button>
+                    </div>
+                    <span class="export-range-summary" id="exportRangeSummary" role="status" aria-live="polite">全部日期</span>
+                  </div>
+                </div>
+                <label class="export-audio-row" for="exportAudioToggle">
+                  <input type="checkbox" id="exportAudioToggle" checked />
+                  <span class="export-audio-copy"><strong>同时打包语音附件</strong><small>正文含语音时生成 ZIP：内含 Word 文档与「音频附件」文件夹</small></span>
+                </label>
+                <div class="export-actions">
+                  <button class="btn secondary export-btn" id="exportWordBtn" type="button"><span data-icon="download"></span><span id="exportWordBtnLabel">导出为 Word 文档</span></button>
+                  <span class="field-hint export-hint" id="exportWordHint">含天气、心情、正文与自题句签；图片排入正文，语音与其他文件以名称标注</span>
+                </div>
+              </div>
+
+              <div class="general-divider"></div>
+              <div class="general-block" id="systemBlock">
+                <div class="general-block-head">
+                  <div>
+                    <div class="field-label">系统与启动</div>
+                    <p class="general-desc">让朝夕安静地守在后台，在每天开机时等你落笔。</p>
+                  </div>
+                </div>
+                <div class="system-options">
+                  <div class="system-row">
+                    <span class="system-row-icon"><span data-icon="tray" data-icon-size="19"></span></span>
+                    <div class="system-row-copy">
+                      <b>系统托盘常驻</b>
+                      <small id="traySettingDesc">关闭窗口时收进系统托盘继续守候，点击托盘图标即可回到朝夕。</small>
+                    </div>
+                    <button class="switch" id="traySwitch" type="button" role="switch" aria-checked="false" aria-label="系统托盘常驻"><span></span></button>
+                  </div>
+                  <div class="system-row">
+                    <span class="system-row-icon"><span data-icon="power" data-icon-size="19"></span></span>
+                    <div class="system-row-copy">
+                      <b>开机自启动</b>
+                      <small id="autoStartDesc">登录电脑后自动启动朝夕，并安静地待在系统托盘里。</small>
+                    </div>
+                    <button class="switch" id="autoStartSwitch" type="button" role="switch" aria-checked="false" aria-label="开机自启动"><span></span></button>
+                  </div>
+                </div>
+                <div class="system-support-note" id="systemSupportNote" hidden></div>
+                <div class="system-desktop-actions" id="systemDesktopActions" hidden>
+                  <button class="mini-btn quiet quit-app-btn" id="quitAppBtn" type="button"><span data-icon="quit"></span>退出朝夕</button>
+                  <span class="field-hint">退出会同时关闭托盘图标；窗口关闭按钮只收起窗口。</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- 03 存储设置 -->
+            <section class="settings-section" id="settingsStorage">
+              <div class="section-heading"><span class="section-num">03</span><div><h3>存储设置</h3><p>每个字、每张照片，都好好收着。</p></div></div>
+              <div class="storage-card">
+                <div class="storage-total">
+                  <div>
+                    <span class="storage-total-label">朝夕占用空间</span>
+                    <div class="storage-total-value" id="storageTotal">—</div>
+                  </div>
+                  <div class="storage-mini-stats" id="storageMiniStats"></div>
+                </div>
+                <div class="storage-bar" id="storageBar" aria-hidden="true"></div>
+                <div class="storage-categories" id="storageCategories"></div>
+                <div class="storage-path-row">
+                  <span class="storage-folder-icon" id="storageFolderIcon"></span>
+                  <div class="storage-path-copy">
+                    <span class="storage-path-label">当前存储位置</span>
+                    <code id="storagePath">—</code>
+                  </div>
+                  <button class="mini-btn quiet" id="openFolderBtn" type="button">打开文件夹</button>
+                </div>
+                <div class="storage-disk" id="storageDisk"></div>
+              </div>
+              <div class="storage-actions">
+                <button class="btn secondary" id="toggleRelocateBtn" type="button"><span data-icon="folder"></span>更改存储位置</button>
+                <button class="mini-btn quiet" id="refreshStorageBtn" type="button"><span data-icon="refresh"></span>重新统计</button>
+              </div>
+              <div class="relocate-panel" id="relocatePanel" hidden>
+                <label class="field-label" for="relocateInput">新的存储文件夹</label>
+                <div class="relocate-input-row">
+                  <input id="relocateInput" type="text" autocomplete="off" spellcheck="false" placeholder="例如 D:\朝夕数据，或点右侧浏览选择" />
+                  <button class="mini-btn" id="browseFolderBtn" type="button"><span data-icon="folder"></span>浏览…</button>
+                </div>
+                <p class="relocate-note">朝夕会把日记、便签、头像与附件完整复制到新位置，校验无误后自动清理旧位置里由朝夕管理的文件。新位置不能位于当前存储文件夹内部。</p>
+                <div class="relocate-message" id="relocateMessage" role="status" aria-live="polite"></div>
+                <div class="relocate-buttons">
+                  <button class="btn primary small" id="confirmRelocateBtn" type="button">迁移到这里</button>
+                  <button class="mini-btn quiet" id="cancelRelocateBtn" type="button">取消</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 04 关于 -->
+            <section class="settings-section about-section" id="settingsAbout">
+              <div class="section-heading"><span class="section-num">04</span><div><h3>关于</h3><p>一些关于朝夕的小事。</p></div></div>
+              <div class="about-card">
+                <div class="about-logo" id="aboutLogo"></div>
+                <div class="about-main">
+                  <div class="about-name-row"><h3>朝夕</h3><span class="release-badge">正式版</span></div>
+                  <div class="about-version" id="aboutVersion">版本 —</div>
+                  <div class="about-creator" id="aboutCreator"><span>创作者</span><strong>Miolawa</strong></div>
+                  <p class="about-desc">把日历、日记与随手便签放在同一张书桌上。日子一天天过，写下的每一页都算数。</p>
+                  <div class="about-facts">
+                    <span><i></i>数据仅保存在本机</span>
+                    <span><i></i>不联网 · 无账号 · 无广告</span>
+                    <span><i></i>当前为正式版 · v1.0.0</span>
+                  </div>
+                </div>
+              </div>
+              <div class="about-foot">朝夕　|　© 2026 朝夕　|　愿每一天都有迹可循</div>
+            </section>
+          </div>
+        </aside>
+      </div>
+
+      <div id="modalRoot"></div>
+      <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+      <!-- 无边框桌面窗口的八方向缩放热区（浏览器模式下隐藏） -->
+      <div class="resize-handle resize-n" data-resize="n" aria-hidden="true"></div>
+      <div class="resize-handle resize-s" data-resize="s" aria-hidden="true"></div>
+      <div class="resize-handle resize-e" data-resize="e" aria-hidden="true"></div>
+      <div class="resize-handle resize-w" data-resize="w" aria-hidden="true"></div>
+      <div class="resize-handle resize-ne" data-resize="ne" aria-hidden="true"></div>
+      <div class="resize-handle resize-nw" data-resize="nw" aria-hidden="true"></div>
+      <div class="resize-handle resize-se" data-resize="se" aria-hidden="true"></div>
+      <div class="resize-handle resize-sw" data-resize="sw" aria-hidden="true"></div>
+      <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="查看图片">
+        <button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭预览"></button>
+        <img id="lightboxImg" alt="" />
+        <div class="lightbox-caption" id="lightboxCaption"></div>
+      </div>
+    </div>
+    <script type="module" src="/static/js/app.js"></script>
+  </body>
+</html>
