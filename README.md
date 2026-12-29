@@ -29,12 +29,12 @@
 
 发布文件位于 [release](release) 目录：
 
-- **安装程序（推荐）**：`朝夕-v1.0.0-win64-安装程序.exe`（也可从 [GitHub Releases](https://github.com/Miolawa/zhaoxi/releases/tag/v1.0.0) 下载）
+- **安装程序（推荐）**：[从 GitHub Releases 下载 Zhaoxi-v1.0.0-win64-Setup.exe](https://github.com/Miolawa/zhaoxi/releases/download/v1.0.0/Zhaoxi-v1.0.0-win64-Setup.exe)（本地构建产物为 `朝夕-v1.0.0-win64-安装程序.exe`，两者内容相同）
   1. 双击运行，按向导选择安装位置（默认安装到当前用户的 `AppData\Local\Programs\朝夕`，也可以点「浏览…」改到任意文件夹，例如 `D:\朝夕`）。
   2. 默认勾选「创建桌面快捷方式」，并会同时创建开始菜单快捷方式。
   3. 安装完成后即可从桌面「朝夕」图标或开始菜单启动；可在 Windows「设置 → 应用」中卸载。
   4. 安装、卸载均不需要管理员权限；卸载时会一并清理桌面/开始菜单快捷方式以及应用写入的开机自启项。
-- **免安装版**：`朝夕-v1.0.0-win64.zip`
+- **免安装版**：[从 GitHub Releases 下载 Zhaoxi-v1.0.0-win64.zip](https://github.com/Miolawa/zhaoxi/releases/download/v1.0.0/Zhaoxi-v1.0.0-win64.zip)（本地构建产物为 `朝夕-v1.0.0-win64.zip`）
   1. 解压到任意文件夹，保持 `朝夕.exe` 与 `_internal` 文件夹在一起，不要只复制 exe。
   2. 双击 `朝夕.exe` 启动。
 
